@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Registration - Lokiii Arts</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">🎨 Lokiii Arts</a>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="/customer/login">Customer Login</a></li>
+                <li><a href="/artist/login">Artist Login</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="form-container">
+            <h2 style="text-align: center; color: var(--primary-color); margin-bottom: 2rem;">Customer Registration 🛍️</h2>
+            
+            <form method="POST" action="/customer/register">
+                <div class="form-group">
+                    <label for="name">Full Name *</label>
+                    <input type="text" class="form-control" id="name" name="name" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address *</label>
+                    <input type="email" class="form-control" id="email" name="email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="phone">Phone Number *</label>
+                    <input type="tel" class="form-control" id="phone" name="phone" pattern="[0-9]{10}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password *</label>
+                    <input type="password" class="form-control" id="password" name="password" minlength="6" required>
+                </div>
+
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Register</button>
+                </div>
+            </form>
+
+            <div style="text-align: center; margin-top: 1.5rem;">
+                <p>Already have an account? <a href="/customer/login" style="color: var(--primary-color); font-weight: 600;">Login here</a></p>
+                <p>Are you an artist? <a href="/artist/register" style="color: var(--secondary-color); font-weight: 600;">Register as Artist</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div style="text-align: center;">
+            <p>📱 WhatsApp: <a href="https://wa.me/916383459171">+91 6383459171</a> | 
+               📧 Email: <a href="mailto:smlokesh81@gmail.com">smlokesh81@gmail.com</a> | 
+               📸 Instagram: <a href="https://instagram.com/lokiii_arts">@lokiii_arts</a></p>
+            <p>&copy; 2024 Lokiii Arts. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>

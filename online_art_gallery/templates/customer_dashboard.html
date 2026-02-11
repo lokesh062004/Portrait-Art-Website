@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Dashboard - Lokiii Arts</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">🎨 Lokiii Arts</a>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="/customer/dashboard">Dashboard</a></li>
+                <li><a href="/logout">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="dashboard">
+            <div class="dashboard-header">
+                <h1>Welcome, {{ customer.name }}! 👋</h1>
+                <a href="/" class="btn btn-primary">Browse Artworks</a>
+            </div>
+
+            <!-- Profile Section -->
+            <div class="profile-section">
+                <h2>👤 Your Profile</h2>
+                <div style="margin-top: 1rem;">
+                    <p><strong>Name:</strong> {{ customer.name }}</p>
+                    <p><strong>Email:</strong> {{ customer.email }}</p>
+                    <p><strong>Phone:</strong> {{ customer.phone }}</p>
+                    <p><strong>Member Since:</strong> {{ customer.created_at.strftime('%B %d, %Y') }}</p>
+                </div>
+            </div>
+
+            <!-- Orders Section -->
+            <h2 style="margin: 2rem 0 1rem;">📦 Your Orders</h2>
+            
+            {% if orders %}
+            <div style="overflow-x: auto;">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Artwork</th>
+                            <th>Image</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Payment</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td>#{{ order.id }}</td>
+                            <td>{{ order.title }}</td>
+                            <td>
+                                <img src="{{ order.image_url }}" alt="{{ order.title }}" 
+                                     style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px;"
+                                     onerror="this.src='https://via.placeholder.com/60'">
+                            </td>
+                            <td>₹{{ order.total_amount }}</td>
+                            <td>
+                                <span class="badge badge-{{ 'confirmed' if order.status == 'Confirmed' else 'pending' }}">
+                                    {{ order.status }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge badge-{{ 'paid' if order.payment_status == 'Paid' else 'pending' }}">
+                                    {{ order.payment_status }}
+                                </span>
+                            </td>
+                            <td>{{ order.created_at.strftime('%b %d, %Y') }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div style="background: #f8f9fa; padding: 3rem; border-radius: 15px; text-align: center;">
+                <h3>No orders yet</h3>
+                <p>Browse our collection and place your first order!</p>
+                <a href="/" class="btn btn-primary" style="margin-top: 1rem;">Explore Artworks</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h3>Contact Us</h3>
+                <p>📱 WhatsApp: <a href="https://wa.me/916383459171">+91 6383459171</a></p>
+                <p>📧 Email: <a href="mailto:smlokesh81@gmail.com">smlokesh81@gmail.com</a></p>
+                <p>📸 Instagram: <a href="https://instagram.com/lokiii_arts">@lokiii_arts</a></p>
+            </div>
+            <div class="footer-section">
+                <h3>Payment</h3>
+                <p>💳 UPI ID: <strong>6383459171@ptsbi</strong></p>
+            </div>
+        </div>
+        <div style="text-align: center; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid #444;">
+            <p>&copy; 2024 Lokiii Arts. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>

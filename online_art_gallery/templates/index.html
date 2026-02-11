@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lokiii Arts - Online Art Gallery</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">🎨 Lokiii Arts</a>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                {% if session.user_type == 'customer' %}
+                    <li><a href="/customer/dashboard">Dashboard</a></li>
+                    <li><a href="/logout">Logout</a></li>
+                {% elif session.user_type == 'artist' %}
+                    <li><a href="/artist/dashboard">Dashboard</a></li>
+                    <li><a href="/logout">Logout</a></li>
+                {% else %}
+                    <li><a href="/customer/login">Customer Login</a></li>
+                    <li><a href="/artist/login">Artist Login</a></li>
+                    <li><a href="/customer/register">Register</a></li>
+                {% endif %}
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="container">
+        <div class="hero">
+            <h1>Welcome to Lokiii Arts 🎨</h1>
+            <p>Discover Beautiful Artworks & Order Custom Portraits</p>
+            {% if not session.user_type %}
+            <div>
+                <a href="/customer/register" class="btn btn-primary">Get Started</a>
+                <a href="/artist/register" class="btn btn-secondary">Join as Artist</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Artworks Gallery -->
+        <h2 style="color: white; text-align: center; margin: 3rem 0 2rem;">Featured Artworks</h2>
+        <div class="card-grid">
+            {% for artwork in artworks %}
+            <div class="card">
+                <div class="image-wrapper">
+                    <img src="{{ artwork.image_url }}" alt="{{ artwork.title }}" class="card-img zoomable-image" 
+                         data-title="{{ artwork.title }}" 
+                         onerror="this.src='https://via.placeholder.com/300x250?text=Artwork'"
+                         onclick="openLightbox(this)">
+                </div>
+                <div class="card-body">
+                    <h3 class="card-title">{{ artwork.title }}</h3>
+                    <p class="card-text">{{ artwork.description[:100] }}...</p>
+                    <p class="card-price">₹{{ artwork.price }}</p>
+                    {% if session.user_type == 'customer' %}
+                    <a href="/order/{{ artwork.id }}" class="btn btn-primary">Order Now</a>
+                    {% elif not session.user_type %}
+                    <a href="/customer/login" class="btn btn-primary">Login to Order</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if not artworks %}
+        <div style="background: white; padding: 3rem; border-radius: 20px; text-align: center;">
+            <h3>No artworks available yet</h3>
+            <p>Check back soon for amazing artworks!</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h3>About Lokiii Arts</h3>
+                <p>Your premier destination for beautiful artworks and custom portrait ordering.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Contact Us</h3>
+                <p>📱 WhatsApp: <a href="https://wa.me/916383459171" target="_blank">+91 6383459171</a></p>
+                <p>📧 Email: <a href="/cdn-cgi/l/email-protection#fe8d939291959b8d96c6cfbe99939f9792d09d9193"><span class="__cf_email__" data-cfemail="a8dbc5c4c7c3cddbc09099e8cfc5c9c1c486cbc7c5">[email&#160;protected]</span></a></p>
+                <p>📸 Instagram: <a href="https://instagram.com/lokiii_arts" target="_blank">@lokiii_arts</a></p>
+            </div>
+            <div class="footer-section">
+                <h3>Payment</h3>
+                <p>💳 UPI ID: <strong>6383459171@ptsbi</strong></p>
+                <p>We accept all major UPI payments</p>
+            </div>
+            <div class="footer-section">
+                <h3>Follow Us</h3>
+                <div class="social-links">
+                    <a href="https://wa.me/916383459171" target="_blank" class="social-icon">📱</a>
+                    <a href="https://instagram.com/lokiii_arts" target="_blank" class="social-icon">📸</a>
+                    <a href="/cdn-cgi/l/email-protection#bac9d7d6d5d1dfc9d2828bfaddd7dbd3d694d9d5d7" class="social-icon">📧</a>
+                </div>
+            </div>
+        </div>
+        <div style="text-align: center; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid #444;">
+            <p>&copy; 2024 Lokiii Arts. All rights reserved. | Designed with ❤️</p>
+        </div>
+    </footer>
+
+    <!-- Lightbox for Image Zoom -->
+    <div id="lightbox" class="lightbox" onclick="closeLightbox()">
+        <span class="lightbox-close" onclick="closeLightbox()">&times;</span>
+        <img id="lightbox-img" class="lightbox-content" src="" alt="">
+        <div id="lightbox-caption" class="lightbox-caption"></div>
+    </div>
+
+    <script>
+        function openLightbox(img) {
+            const lightbox = document.getElementById('lightbox');
+            const lightboxImg = document.getElementById('lightbox-img');
+            const caption = document.getElementById('lightbox-caption');
+            
+            lightbox.classList.add('active');
+            lightboxImg.src = img.src;
+            caption.textContent = img.getAttribute('data-title') || img.alt;
+            
+            // Prevent body scroll when lightbox is open
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox() {
+            const lightbox = document.getElementById('lightbox');
+            lightbox.classList.remove('active');
+            
+            // Restore body scroll
+            document.body.style.overflow = 'auto';
+        }
+
+        // Close on Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeLightbox();
+            }
+        });
+    </script>
+</body>
+</html>

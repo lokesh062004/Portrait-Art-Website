@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Artist Dashboard - Lokiii Arts</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">🎨 Lokiii Arts</a>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="/artist/dashboard">Dashboard</a></li>
+                <li><a href="/logout">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="dashboard">
+            <div class="dashboard-header">
+                <h1>Artist Dashboard 🎨</h1>
+                <button onclick="toggleAddForm()" class="btn btn-primary">+ Add New Artwork</button>
+            </div>
+
+            <!-- Add Artwork Form -->
+            <div id="addArtworkForm" style="display: none; background: #f8f9fa; padding: 2rem; border-radius: 15px; margin-bottom: 2rem;">
+                <h3 style="margin-bottom: 1.5rem;">Add New Artwork</h3>
+                <form method="POST" action="/artist/add-artwork" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label for="title">Artwork Title *</label>
+                        <input type="text" class="form-control" id="title" name="title" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description">Description *</label>
+                        <textarea class="form-control" id="description" name="description" rows="3" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="price">Price (₹) *</label>
+                        <input type="number" class="form-control" id="price" name="price" step="0.01" min="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category">Category *</label>
+                        <select class="form-control" id="category" name="category" required>
+                            <option value="">Select Category</option>
+                            <option value="Portrait">Portrait</option>
+                            <option value="Digital">Digital Art</option>
+                            <option value="Sketch">Sketch</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="image">Artwork Image * (JPG, PNG, GIF - Max 16MB)</label>
+                        <input type="file" class="form-control" id="image" name="image" accept="image/*" required>
+                    </div>
+
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-success">Upload Artwork</button>
+                        <button type="button" onclick="toggleAddForm()" class="btn btn-secondary">Cancel</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- My Artworks Section -->
+            <h2 style="margin: 2rem 0 1rem;">🖼️ My Artworks</h2>
+            
+            {% if artworks %}
+            <div class="card-grid">
+                {% for artwork in artworks %}
+                <div class="card">
+                    <img src="{{ artwork.image_url }}" alt="{{ artwork.title }}" class="card-img" 
+                         onerror="this.src='https://via.placeholder.com/300x250?text=Artwork'">
+                    <div class="card-body">
+                        <h3 class="card-title">{{ artwork.title }}</h3>
+                        <p class="card-text">{{ artwork.description }}</p>
+                        <p class="card-price">₹{{ artwork.price }}</p>
+                        <p style="color: #666; font-size: 0.9rem;">
+                            <strong>Category:</strong> {{ artwork.category }}<br>
+                            <strong>Added:</strong> {{ artwork.created_at.strftime('%b %d, %Y') }}
+                        </p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div style="background: #f8f9fa; padding: 3rem; border-radius: 15px; text-align: center;">
+                <h3>No artworks yet</h3>
+                <p>Upload your first artwork to start selling!</p>
+                <button onclick="toggleAddForm()" class="btn btn-primary" style="margin-top: 1rem;">+ Add Artwork</button>
+            </div>
+            {% endif %}
+
+            <!-- Customer Orders Section -->
+            <h2 style="margin: 3rem 0 1rem;">📦 Customer Orders</h2>
+            
+            {% if orders %}
+            <div style="overflow-x: auto;">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Email</th>
+                            <th>Artwork</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Payment</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td>#{{ order.id }}</td>
+                            <td>{{ order.customer_name }}</td>
+                            <td>{{ order.customer_email }}</td>
+                            <td>{{ order.title }}</td>
+                            <td>₹{{ order.total_amount }}</td>
+                            <td>
+                                <span class="badge badge-{{ 'confirmed' if order.status == 'Confirmed' else 'pending' }}">
+                                    {{ order.status }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge badge-{{ 'paid' if order.payment_status == 'Paid' else 'pending' }}">
+                                    {{ order.payment_status }}
+                                </span>
+                            </td>
+                            <td>{{ order.created_at.strftime('%b %d, %Y') }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div style="background: #f8f9fa; padding: 3rem; border-radius: 15px; text-align: center;">
+                <h3>No orders yet</h3>
+                <p>Your artworks will appear here when customers place orders.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h3>Contact Us</h3>
+                <p>📱 WhatsApp: <a href="https://wa.me/916383459171">+91 6383459171</a></p>
+                <p>📧 Email: <a href="mailto:smlokesh81@gmail.com">smlokesh81@gmail.com</a></p>
+                <p>📸 Instagram: <a href="https://instagram.com/lokiii_arts">@lokiii_arts</a></p>
+            </div>
+            <div class="footer-section">
+                <h3>Payment</h3>
+                <p>💳 UPI ID: <strong>6383459171@ptsbi</strong></p>
+            </div>
+        </div>
+        <div style="text-align: center; margin-top: 2rem; padding-top: 2rem; border-top: 1px solid #444;">
+            <p>&copy; 2024 Lokiii Arts. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        function toggleAddForm() {
+            const form = document.getElementById('addArtworkForm');
+            if (form.style.display === 'none') {
+                form.style.display = 'block';
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                form.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

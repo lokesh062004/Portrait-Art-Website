@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Payment - Lokiii Arts</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .qr-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 1.5rem;
+        }
+
+        #qrcode {
+            padding: 15px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .payment-buttons {
+            display: grid;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .upi-button {
+            padding: 1rem;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            color: white;
+        }
+
+        .gpay-btn { background: linear-gradient(135deg,#4285f4,#34a853); }
+        .phonepe-btn { background: linear-gradient(135deg,#5f259f,#8247bf); }
+        .paytm-btn { background: linear-gradient(135deg,#00baf2,#0088cc); }
+    </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="nav-container">
+        <a href="/" class="logo">🎨 Lokiii Arts</a>
+        <ul class="nav-links">
+            <li><a href="/">Home</a></li>
+            <li><a href="/customer/dashboard">Dashboard</a></li>
+            <li><a href="/logout">Logout</a></li>
+        </ul>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="payment-container">
+
+        <h1 style="text-align:center;margin-bottom:2rem;">Complete Your Payment 💳</h1>
+
+        <div style="background:#f8f9fa;padding:2rem;border-radius:15px;margin-bottom:2rem;text-align:center;">
+            <h2>Order Summary</h2>
+            <p><strong>Order ID:</strong> #{{ order.id }}</p>
+            <p><strong>Artwork:</strong> {{ order.title }}</p>
+            <p style="font-size:1.6rem;color:var(--primary-color);">
+                <strong>₹{{ order.total_amount }}</strong>
+            </p>
+        </div>
+
+        <div class="upi-details">
+            <h2>Choose Payment Method</h2>
+
+            <div class="payment-buttons">
+                <a href="#" class="upi-button gpay-btn" onclick="openUPI()">Google Pay</a>
+                <a href="#" class="upi-button phonepe-btn" onclick="openUPI()">PhonePe</a>
+                <a href="#" class="upi-button paytm-btn" onclick="openUPI()">Paytm</a>
+            </div>
+        </div>
+
+        <!-- CENTERED QR CODE -->
+        <div style="background:white;padding:2rem;border-radius:15px;margin-top:2rem;text-align:center;">
+            <h3>Scan QR Code</h3>
+
+            <div class="qr-wrapper">
+                <div id="qrcode"></div>
+            </div>
+
+        </div>
+
+        <!-- Manual UPI -->
+        <div style="background:white;padding:1.5rem;border-radius:10px;margin-top:1.5rem;text-align:center;">
+            <h3>Manual Payment</h3>
+            <div onclick="copyUPI()" 
+                 style="font-size:1.3rem;font-weight:bold;cursor:pointer;">
+                6383459171@ptsbi
+            </div>
+            <p style="font-size:0.9rem;color:gray;">Click to copy</p>
+        </div>
+
+        <form method="POST" action="/confirm-payment/{{ order.id }}" 
+              onsubmit="return confirmPayment()">
+            <button type="submit" 
+                    class="btn btn-success" 
+                    style="width:100%;margin-top:2rem;padding:1rem;">
+                ✓ I Have Completed Payment
+            </button>
+        </form>
+
+    </div>
+</div>
+
+<footer class="footer">
+    <div style="text-align:center;">
+        <p>&copy; 2024 Lokiii Arts</p>
+    </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+    const upiString = "upi://pay?pa=6383459171@ptsbi&pn=Lokiii Arts&am={{ order.total_amount }}&cu=INR&tn=Order #{{ order.id }}";
+
+    new QRCode(document.getElementById("qrcode"), {
+        text: upiString,
+        width: 220,
+        height: 220
+    });
+
+    function openUPI() {
+        const upiLink = "upi://pay?pa=6383459171@ptsbi&pn=Lokiii%20Arts&am={{ order.total_amount }}&cu=INR&tn=Order%20%23{{ order.id }}";
+        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+        if (isMobile) {
+            window.location.href = upiLink;
+        } else {
+            alert("Open on mobile or scan QR to pay.");
+            document.getElementById("qrcode").scrollIntoView({ behavior: "smooth" });
+        }
+    }
+
+    function copyUPI() {
+        navigator.clipboard.writeText("6383459171@ptsbi");
+        alert("UPI ID Copied!");
+    }
+
+    function confirmPayment() {
+        return confirm("Have you completed the payment of ₹{{ order.total_amount }} ?");
+    }
+</script>
+
+</body>
+</html>
